@@ -38,7 +38,7 @@ const projectRow = (project, index) => {
         ${slides.map((slide, slideIndex) => `<img src="${slide.image}" alt="${slide.alt}" loading="${index < 2 && slideIndex === 0 ? 'eager' : 'lazy'}" decoding="async"${slideIndex === 0 ? ' data-project-cover' : ''} draggable="false">`).join('')}
         ${multiple ? `<img src="${slides[0].image}" alt="" aria-hidden="true" loading="lazy" draggable="false">` : ''}
       </div>
-      <a class="slide-link" href="#project/${project.slug}" draggable="false" aria-label="View ${project.title}${multiple ? ' (drag or use arrow keys for more images)' : ''}"></a>
+      <a class="slide-link" href="#project/${project.slug}" draggable="false" aria-label="View ${project.title} project details"></a>
     </div>
     <div class="project-caption">
       <div class="project-name">
@@ -46,18 +46,31 @@ const projectRow = (project, index) => {
         <p>${project.location}</p>
       </div>
       <div class="project-meta">
-        <p>${meta(project)}</p>
+        <p class="project-location">${project.location}</p>
+        <p class="project-meta-desktop">${meta(project)}</p>
+        <p class="project-meta-mobile">${meta(project).replace(' | ', ' · ')}</p>
       </div>
+      <a class="project-caption-link" href="#project/${project.slug}" aria-label="View ${project.title} project details"></a>
     </div>
   </article>`
 }
 
-const projectImages = (project) => [
-  { image: project.image, alt: project.alt },
-  ...project.gallery,
-  ...(project.moodBoard ? [{ image: project.moodBoard, alt: `Mood board inspiration for ${project.title}` }] : []),
-  ...(project.floorPlans ? placeholderFloorPlans.map((plan) => ({ image: plan.image, alt: `${plan.title} placeholder drawing for ${project.title}`, drawing: true })) : [])
-]
+const projectImages = (project) => {
+  const gallery = project.title === 'Anthill'
+    ? [
+        ...project.gallery.filter(({ image }) => image.endsWith('/IMG_0799.JPEG')),
+        ...project.gallery.filter(({ image }) => image.endsWith('/06-exterior-night.png')),
+        ...project.gallery.filter(({ image }) => !image.endsWith('/IMG_0799.JPEG') && !image.endsWith('/06-exterior-night.png'))
+      ]
+    : project.gallery
+
+  return [
+    { image: project.image, alt: project.alt },
+    ...gallery,
+    ...(project.moodBoard ? [{ image: project.moodBoard, alt: `Mood board inspiration for ${project.title}` }] : []),
+    ...(project.floorPlans ? placeholderFloorPlans.map((plan) => ({ image: plan.image, alt: `${plan.title} placeholder drawing for ${project.title}`, drawing: true })) : [])
+  ]
+}
 
 const projectDetail = (project) => `
   <article class="page project-detail" data-page="project/${project.slug}" hidden>
@@ -194,12 +207,13 @@ window.matchMedia('(min-width: 701px)').addEventListener('change', (event) => { 
 /* Vertical gestures switch projects. Horizontal gestures stay within the current project. */
 const stage = document.querySelector('.project-stage')
 const track = document.querySelector('.project-list')
+const desktopProjects = window.matchMedia('(min-width: 769px)')
 let currentProject
 let projectFades = []
 let wheelGesture = { time: -Infinity, distance: 0, consumed: false }
 
 const visibleRows = () => [...track.querySelectorAll('.project-row:not([hidden])')]
-const stageActive = () => document.body.dataset.view === 'projects' && !document.body.classList.contains('menu-open')
+const stageActive = () => desktopProjects.matches && document.body.dataset.view === 'projects' && !document.body.classList.contains('menu-open')
 
 function setCurrentProject(row) {
   if (row === currentProject) return
@@ -287,8 +301,20 @@ function resetStage(initialProject) {
     media.dataset.index = 0
     if (Number(media.dataset.slides) > 1) placeSlide(media, 1, false)
   })
+  if (!desktopProjects.matches) {
+    track.querySelectorAll('.project-row').forEach((row) => {
+      row.inert = false
+      row.classList.remove('is-current')
+    })
+    currentProject = null
+    return
+  }
   setCurrentProject(initialProject)
 }
+
+desktopProjects.addEventListener('change', () => {
+  if (document.body.dataset.view === 'projects') resetStage(visibleRows()[0])
+})
 
 window.addEventListener('wheel', (event) => {
   if (!stageActive() || event.ctrlKey) return

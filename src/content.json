@@ -68,6 +68,70 @@
         {
           "image": "/project-assets/anthill/06-exterior-night.png",
           "alt": "Anthill exterior at night"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0799.JPEG",
+          "alt": "Anthill exterior with terracotta roof and brick screen"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0672.JPEG",
+          "alt": "Anthill entrance during construction"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0786.JPEG",
+          "alt": "Anthill interior under construction"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0811.JPEG",
+          "alt": "Anthill interior with timber ceiling"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0815.JPEG",
+          "alt": "Anthill stone wash area"
+        },
+        {
+          "image": "/project-assets/anthill/IMG_0822.JPEG",
+          "alt": "Anthill courtyard during construction"
+        }
+      ]
+    },
+    {
+      "title": "R.home",
+      "category": "Interior",
+      "typology": "Interior",
+      "location": "Erode, Tamil Nadu",
+      "year": "2025–Ongoing",
+      "status": "on-going",
+      "image": "/project-assets/r-home/01-living-room-tv-wall-cover.png",
+      "alt": "R.home living room and television wall",
+      "brief": [
+        "R.home explores a warm and understated approach to residential interiors, where natural textures, timber surfaces and a muted palette establish a calm domestic atmosphere. The spaces are composed through carefully integrated furniture, considered lighting and framed views towards planted outdoor areas.",
+        "Rather than relying on elaborate detailing, the design draws its character from material continuity, proportion and the relationship between light, furniture and everyday living."
+      ],
+      "gallery": [
+        {
+          "image": "/project-assets/r-home/02-living-room-courtyard-view.png",
+          "alt": "R.home living room with courtyard view"
+        },
+        {
+          "image": "/project-assets/r-home/03-bedroom-one.png",
+          "alt": "R.home bedroom one"
+        },
+        {
+          "image": "/project-assets/r-home/04-bedroom-two.png",
+          "alt": "R.home bedroom two"
+        },
+        {
+          "image": "/project-assets/r-home/05-dining-area.png",
+          "alt": "R.home dining area"
+        },
+        {
+          "image": "/project-assets/r-home/06-timber-wall-installation.JPEG",
+          "alt": "R.home timber wall installation"
+        },
+        {
+          "image": "/project-assets/r-home/07-kitchen-cabinetry-installation.JPEG",
+          "alt": "R.home kitchen cabinetry and stone island under construction"
         }
       ]
     },
@@ -104,59 +168,6 @@
       ]
     },
     {
-      "title": "320 NSR",
-      "category": "Architecture",
-      "typology": "Commercial – Retail",
-      "location": "Coimbatore, Tamil Nadu",
-      "year": "2025–Ongoing",
-      "status": "on-going",
-      "image": "/project-assets/320-nsr/01-three-quarter-exterior-cover.png",
-      "alt": "320 NSR three-quarter exterior view",
-      "brief": [
-        "Scope: Façade renovation only.",
-        "The renovation of 320 NSR focuses on transforming the building's existing façade into a distinctive commercial identity. A terracotta-toned perforated metal screen forms the defining element, introducing texture, depth and a degree of visual permeability to the elevation.",
-        "Layered horizontal projections, integrated greenery and a generous roof canopy bring together the various elements of the façade, creating a renewed street presence while retaining the scope of intervention primarily to the building exterior."
-      ],
-      "gallery": [
-        {
-          "image": "/project-assets/320-nsr/02-front-facade.png",
-          "alt": "320 NSR front façade"
-        }
-      ]
-    },
-    {
-      "title": "R.home",
-      "category": "Interior",
-      "typology": "Interior",
-      "location": "Erode, Tamil Nadu",
-      "year": "2025–Ongoing",
-      "status": "on-going",
-      "image": "/project-assets/r-home/01-living-room-tv-wall-cover.png",
-      "alt": "R.home living room and television wall",
-      "brief": [
-        "R.home explores a warm and understated approach to residential interiors, where natural textures, timber surfaces and a muted palette establish a calm domestic atmosphere. The spaces are composed through carefully integrated furniture, considered lighting and framed views towards planted outdoor areas.",
-        "Rather than relying on elaborate detailing, the design draws its character from material continuity, proportion and the relationship between light, furniture and everyday living."
-      ],
-      "gallery": [
-        {
-          "image": "/project-assets/r-home/02-living-room-courtyard-view.png",
-          "alt": "R.home living room with courtyard view"
-        },
-        {
-          "image": "/project-assets/r-home/03-bedroom-one.png",
-          "alt": "R.home bedroom one"
-        },
-        {
-          "image": "/project-assets/r-home/04-bedroom-two.png",
-          "alt": "R.home bedroom two"
-        },
-        {
-          "image": "/project-assets/r-home/05-dining-area.png",
-          "alt": "R.home dining area"
-        }
-      ]
-    },
-    {
       "title": "Stacked",
       "category": "Architecture",
       "typology": "Residential",
@@ -189,6 +200,27 @@
         {
           "image": "/project-assets/stacked/06-play-area-proposal.png",
           "alt": "Interior Proposal only — Stacked play area perspective"
+        }
+      ]
+    },
+    {
+      "title": "320 NSR",
+      "category": "Architecture",
+      "typology": "Commercial – Retail",
+      "location": "Coimbatore, Tamil Nadu",
+      "year": "2025–Ongoing",
+      "status": "on-going",
+      "image": "/project-assets/320-nsr/01-three-quarter-exterior-cover.png",
+      "alt": "320 NSR three-quarter exterior view",
+      "brief": [
+        "Scope: Façade renovation only.",
+        "The renovation of 320 NSR focuses on transforming the building's existing façade into a distinctive commercial identity. A terracotta-toned perforated metal screen forms the defining element, introducing texture, depth and a degree of visual permeability to the elevation.",
+        "Layered horizontal projections, integrated greenery and a generous roof canopy bring together the various elements of the façade, creating a renewed street presence while retaining the scope of intervention primarily to the building exterior."
+      ],
+      "gallery": [
+        {
+          "image": "/project-assets/320-nsr/02-front-facade.png",
+          "alt": "320 NSR front façade"
         }
       ]
     }

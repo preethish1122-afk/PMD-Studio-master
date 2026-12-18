@@ -147,6 +147,7 @@ body.is-dragging, body.is-dragging * { cursor: url('/cursors/dragging.svg') 14 1
 @media (prefers-reduced-motion: reduce) { .slide-track { transition: none; } }
 .project-name h3 { font-size: 22px; font-weight: 400; letter-spacing: -.045em; line-height: 1.05; }
 .project-name p, .project-meta p { color: var(--ink); font-size: 19px; letter-spacing: -.04em; line-height: 1.1; }
+.project-meta .project-location, .project-meta .project-meta-mobile, .project-caption-link { display: none; }
 
 /* Project detail */
 .project-detail { margin: 0 auto; max-width: calc(1110px + 2 * var(--gutter)); padding: var(--space-5) var(--gutter) var(--space-7); }
@@ -347,6 +348,35 @@ body[data-view="projects"] .site-footer { display: none; }
   body[data-view="projects"] .project-media .slide-track img {
     object-position: center center;
   }
+}
+
+/* Mobile Projects index: a static, scrollable list rather than the desktop presentation stage. */
+@media (max-width: 768px) {
+  html.projects-presentation { overflow-x: hidden; overflow-y: auto; }
+  body[data-view="projects"] .projects { padding: 12px 14px 28px; touch-action: pan-y pinch-zoom; }
+  body[data-view="projects"] .projects .project-list { gap: 34px; }
+  body[data-view="projects"] .projects .project-row {
+    align-items: stretch; display: flex; flex-direction: column; gap: 14px; grid-area: auto;
+    height: auto; min-height: 0; opacity: 1; padding: 0; pointer-events: auto;
+  }
+  body[data-view="projects"] .projects .project-row.is-current { z-index: auto; }
+  body[data-view="projects"] .project-media { aspect-ratio: 1275 / 704; flex: none; height: auto; min-height: 0; width: 100%; }
+  body[data-view="projects"] .project-media .slide-track { display: block; height: 100%; transform: none !important; transition: none; }
+  body[data-view="projects"] .project-media .slide-track img { display: none; }
+  body[data-view="projects"] .project-media .slide-track img[data-project-cover] { display: block; object-fit: cover; object-position: center; }
+  body[data-view="projects"] .project-caption {
+    align-items: start; column-gap: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    position: relative; width: 100%;
+  }
+  body[data-view="projects"] .project-name { min-width: 0; }
+  body[data-view="projects"] .project-name p, body[data-view="projects"] .project-meta .project-meta-desktop { display: none; }
+  body[data-view="projects"] .project-meta {
+    display: grid; gap: 4px; justify-items: end; min-width: 0; text-align: right;
+  }
+  body[data-view="projects"] .project-meta .project-location,
+  body[data-view="projects"] .project-meta .project-meta-mobile { display: block; }
+  body[data-view="projects"] .project-meta p { font-size: 12px; line-height: 1.25; max-width: 100%; }
+  body[data-view="projects"] .project-caption-link { display: block; inset: 0; position: absolute; z-index: 1; }
 }
 
 /* Page transitions (see navigate() in src/main.js). */
