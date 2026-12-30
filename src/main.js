@@ -170,6 +170,19 @@ document.querySelector('#app').innerHTML = `
 const menu = document.querySelector('.menu')
 const menuToggle = document.querySelector('.menu-toggle')
 
+const updateScrollbarWidth = () => {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:absolute;visibility:hidden;overflow:scroll;width:100px;height:100px'
+  document.body.appendChild(probe)
+  const scrollbarWidth = Math.max(0, probe.offsetWidth - probe.clientWidth)
+  probe.remove()
+  document.documentElement.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`)
+  document.documentElement.style.setProperty('--scrollbar-offset', `${-scrollbarWidth}px`)
+}
+
+updateScrollbarWidth()
+window.addEventListener('resize', updateScrollbarWidth)
+
 function setMenu(open) {
   document.body.classList.toggle('menu-open', open)
   menu.setAttribute('aria-hidden', String(!open))
@@ -433,6 +446,7 @@ function route() {
   document.body.dataset.view = activeKey === 'home' ? 'home' : activeKey.startsWith('project/') ? 'project' : activeKey
   document.documentElement.classList.toggle('projects-presentation', activeKey === 'projects')
   window.scrollTo({ top: 0, behavior: 'instant' })
+  requestAnimationFrame(updateScrollbarWidth)
 
   document.querySelectorAll('[data-nav]').forEach((link) => {
     const isCurrent = link.dataset.nav === activeKey || (link.dataset.nav === 'home' && activeKey.startsWith('project'))
@@ -455,21 +469,28 @@ function route() {
   setMenu(false)
 }
 
-/* Page transitions: every page change crossfades softly (View Transitions API, where supported).
-   Browsers without support, and visitors who ask for less motion, get an instant switch. */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-// Opening a project: the project page rises in. Leaving one: it drops away. Other pages crossfade.
 function navigate() {
-  if (!document.startViewTransition || reduceMotion.matches) { route(); return }
-  const fromProject = shownKey?.startsWith('project/')
-  const root = document.documentElement
-  const transition = document.startViewTransition(() => {
-    route()
-    const toProject = shownKey.startsWith('project/')
-    root.dataset.transition = toProject && !fromProject ? 'enter-project' : fromProject && !toProject ? 'leave-project' : ''
+  const returningToHome = shownKey !== 'home' && (window.location.hash === '' || window.location.hash === '#' || window.location.hash === '#home')
+  updateScrollbarWidth()
+  route()
+  if (reduceMotion.matches) return
+  const incomingPage = document.querySelector('[data-page]:not([hidden])')
+  incomingPage.classList.remove('is-page-entering')
+  void incomingPage.offsetWidth
+  incomingPage.classList.add('is-page-entering')
+  if (incomingPage.dataset.page === 'home') animateHomeProjectTitles(returningToHome)
+}
+
+function animateHomeProjectTitles(returning) {
+  const titles = [...document.querySelectorAll('.home-project-list a')]
+  titles.forEach((title, index) => {
+    title.classList.remove('is-project-title-entering', 'is-project-title-returning')
+    title.style.setProperty('--title-index', index)
+    void title.offsetWidth
+    title.classList.add(returning ? 'is-project-title-returning' : 'is-project-title-entering')
   })
-  transition.finished.finally(() => { delete root.dataset.transition })
 }
 
 // Project page content arrives in sequence (title, details, description, first image).
@@ -515,11 +536,13 @@ function initProjectGalleries() {
       let index = 0
       let startX = null
       const show = (next) => {
+        const scrollPosition = { left: window.scrollX, top: window.scrollY }
         index = (next + images.length) % images.length
         images.forEach((image, imageIndex) => {
           image.classList.toggle('is-active', imageIndex === index)
           image.setAttribute('aria-hidden', String(imageIndex !== index))
         })
+        requestAnimationFrame(() => window.scrollTo({ ...scrollPosition, behavior: 'instant' }))
       }
       panel.querySelector('.project-gallery-arrow-prev').addEventListener('click', () => show(index - 1))
       panel.querySelector('.project-gallery-arrow-next').addEventListener('click', () => show(index + 1))
@@ -544,3 +567,4 @@ initReveal()
 initProjectGalleries()
 window.addEventListener('hashchange', navigate)
 route()
+if (!reduceMotion.matches) animateHomeProjectTitles(false)
