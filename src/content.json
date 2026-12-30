@@ -17,15 +17,15 @@
   },
   "navigation": [
     {
+      "label": "Work",
+      "target": "home"
+    },
+    {
       "label": "Studio",
       "target": "studio"
     },
     {
-      "label": "Projects",
-      "target": "projects"
-    },
-    {
-      "label": "Info",
+      "label": "Contact",
       "target": "info"
     }
   ],

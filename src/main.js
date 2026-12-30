@@ -1,7 +1,6 @@
 import './style.css'
 import content from './content.json'
 import { initGalleries } from './gallery.js'
-import { pickSlides, slideshowMarkup, initSlideshow } from './slideshow.js'
 
 // Local files (paths starting with "/") are served under the site base path, e.g. /PMDStudio/ on GitHub Pages.
 const withBase = (path) => (path.startsWith('/') ? import.meta.env.BASE_URL + path.slice(1) : path)
@@ -72,48 +71,54 @@ const projectImages = (project) => {
   ]
 }
 
+const projectRenders = (project) => projectImages(project).filter((item) => !/\.(?:jpe?g)$/i.test(item.image))
+const projectSitePhotos = (project) => projectImages(project).filter((item) => /\.(?:jpe?g)$/i.test(item.image))
+
+const galleryTab = (label, key, hasImages) => hasImages
+  ? `<button type="button" class="project-gallery-tab" data-gallery-tab="${key}">${label}</button>`
+  : ''
+
+const galleryImages = (items) => items.map((item, index) => `
+  <figure class="project-gallery-image${index === 0 ? ' is-active' : ''}" aria-hidden="${index === 0 ? 'false' : 'true'}">
+    <img src="${item.image}" alt="${item.alt}" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async">
+  </figure>`).join('')
+
 const projectDetail = (project) => `
   <article class="page project-detail" data-page="project/${project.slug}" hidden>
-    <a class="detail-back stagger" style="--i: 0" href="#projects">← All projects</a>
     <header class="detail-header">
       <h2 class="stagger" style="--i: 1">${project.title}</h2>
       <p class="detail-location stagger" style="--i: 2">${project.location}</p>
       <p class="detail-meta stagger" style="--i: 3">${detailMeta(project)}</p>
     </header>
     <div class="detail-brief stagger" style="--i: 4">${project.brief.map((paragraph) => `<p>${paragraph}</p>`).join('')}</div>
-    <div class="detail-gallery stagger" style="--i: 5" data-gallery>
-      ${projectImages(project).map((item) => `<figure class="g-item${item.drawing ? ' is-drawing' : ''}"><img src="${item.image}" alt="${item.alt}" loading="lazy" decoding="async"></figure>`).join('')}
+    <nav class="project-gallery-tabs" aria-label="${project.title} project views">
+      ${galleryTab('Renders', 'renders', projectRenders(project).length)}
+      ${galleryTab('Site photographs', 'photos', projectSitePhotos(project).length)}
+    </nav>
+    <div class="project-gallery-panel" data-gallery-panel="renders">
+      <button type="button" class="project-gallery-arrow project-gallery-arrow-prev" aria-label="Previous image">‹</button>
+      <div class="project-gallery-images">${galleryImages(projectRenders(project))}</div>
+      <button type="button" class="project-gallery-arrow project-gallery-arrow-next" aria-label="Next image">›</button>
+    </div>
+    <div class="project-gallery-panel project-gallery-photos" data-gallery-panel="photos" hidden>
+      <button type="button" class="project-gallery-arrow project-gallery-arrow-prev" aria-label="Previous image">‹</button>
+      <div class="project-gallery-images">${galleryImages(projectSitePhotos(project))}</div>
+      <button type="button" class="project-gallery-arrow project-gallery-arrow-next" aria-label="Next image">›</button>
     </div>
   </article>`
-
-const projectsDropdown = (link, id) => `
-  <div class="projects-nav-item">
-    ${link}
-    <button class="projects-nav-toggle" type="button" aria-label="Show project links" aria-expanded="false" aria-controls="${id}"></button>
-    <div class="projects-nav-links" id="${id}" inert>
-      <a href="#projects">All</a>
-      ${projects.map((project) => `<a href="#project/${project.slug}">${project.title}</a>`).join('')}
-    </div>
-  </div>`
 
 document.querySelector('#app').innerHTML = `
   <header class="site-header">
     <a class="wordmark" href="#" aria-label="${site.name} home"><img src="${withBase('/pmd-logo.svg')}" alt=""></a>
     <nav class="main-nav" aria-label="Main navigation">
-      ${navigation.map((item) => {
-        const link = `<a href="#${item.target}" data-nav="${item.target}">${item.label}</a>`
-        return item.target === 'projects' ? projectsDropdown(link, 'desktop-project-links') : link
-      }).join('')}
+      ${navigation.map((item) => `<a href="#${item.target}" data-nav="${item.target}">${item.label}</a>`).join('')}
     </nav>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </header>
   <aside class="menu" id="menu" aria-hidden="true" inert>
     <div class="menu-inner">
       <nav class="menu-links" aria-label="Menu">
-        ${navigation.map((item) => {
-          const link = `<a href="#${item.target}">${item.label}</a>`
-          return item.target === 'projects' ? projectsDropdown(link, 'mobile-project-links') : link
-        }).join('')}
+        ${navigation.map((item) => `<a href="#${item.target}">${item.label}</a>`).join('')}
       </nav>
       <div class="menu-group">
         <a href="mailto:${site.email}">${site.email}</a>
@@ -123,7 +128,12 @@ document.querySelector('#app').innerHTML = `
   </aside>
   <main>
     <section class="page home" data-page="home" aria-label="${site.name}">
-      ${slideshowMarkup(pickSlides(site, projects))}
+      <div class="hero-slide">
+    <img src="${withBase('/home-cover.png')}" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </div>
+      <nav class="home-project-list" aria-label="Projects">
+        ${projects.map((project) => `<a href="#project/${project.slug}">${project.title}</a>`).join('')}
+      </nav>
     </section>
     <section class="page projects" data-page="projects" aria-labelledby="projects-title" hidden>
       <div class="page-heading">
@@ -139,7 +149,7 @@ document.querySelector('#app').innerHTML = `
       <div class="text-body">${site.studio.map((paragraph) => `<p>${paragraph}</p>`).join('')}</div>
     </section>
     <section class="page text-page" data-page="info" aria-labelledby="info-title" hidden>
-      <h2 id="info-title">Info</h2>
+      <h2 id="info-title">Contact</h2>
       <p class="text-sub">Have a project in mind?</p>
       <dl class="info-list">
         <div><dt>Email</dt><dd><a href="mailto:${site.email}">${site.email}</a></dd></div>
@@ -159,27 +169,8 @@ document.querySelector('#app').innerHTML = `
 
 const menu = document.querySelector('.menu')
 const menuToggle = document.querySelector('.menu-toggle')
-let openProjectsToggle
-
-function setProjectsDropdown(toggle, open) {
-  if (!toggle) return
-  toggle.setAttribute('aria-expanded', String(open))
-  document.getElementById(toggle.getAttribute('aria-controls')).inert = !open
-  openProjectsToggle = open ? toggle : null
-}
-
-document.addEventListener('click', (event) => {
-  const toggle = event.target.closest('.projects-nav-toggle')
-  if (toggle && toggle === openProjectsToggle) {
-    setProjectsDropdown(toggle, false)
-  } else if (toggle || !event.target.closest('.projects-nav-links') || event.target.closest('a')) {
-    setProjectsDropdown(openProjectsToggle, false)
-    if (toggle) setProjectsDropdown(toggle, true)
-  }
-})
 
 function setMenu(open) {
-  if (!open) setProjectsDropdown(openProjectsToggle, false)
   document.body.classList.toggle('menu-open', open)
   menu.setAttribute('aria-hidden', String(!open))
   menu.toggleAttribute('inert', !open)
@@ -444,7 +435,7 @@ function route() {
   window.scrollTo({ top: 0, behavior: 'instant' })
 
   document.querySelectorAll('[data-nav]').forEach((link) => {
-    const isCurrent = link.dataset.nav === activeKey || (link.dataset.nav === 'projects' && activeKey.startsWith('project'))
+    const isCurrent = link.dataset.nav === activeKey || (link.dataset.nav === 'home' && activeKey.startsWith('project'))
     if (isCurrent) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   })
@@ -508,8 +499,48 @@ function initReveal() {
   })
 }
 
+function initProjectGalleries() {
+  document.querySelectorAll('.project-detail').forEach((detail) => {
+    const tabs = [...detail.querySelectorAll('[data-gallery-tab]')]
+    const panels = [...detail.querySelectorAll('[data-gallery-panel]')]
+    const activateTab = (key) => {
+      tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.galleryTab === key))
+      panels.forEach((panel) => { panel.hidden = panel.dataset.galleryPanel !== key })
+    }
+    tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab.dataset.galleryTab)))
+    activateTab('renders')
+
+    panels.forEach((panel) => {
+      const images = [...panel.querySelectorAll('.project-gallery-image')]
+      let index = 0
+      let startX = null
+      const show = (next) => {
+        index = (next + images.length) % images.length
+        images.forEach((image, imageIndex) => {
+          image.classList.toggle('is-active', imageIndex === index)
+          image.setAttribute('aria-hidden', String(imageIndex !== index))
+        })
+      }
+      panel.querySelector('.project-gallery-arrow-prev').addEventListener('click', () => show(index - 1))
+      panel.querySelector('.project-gallery-arrow-next').addEventListener('click', () => show(index + 1))
+      panel.addEventListener('pointerdown', (event) => { startX = event.clientX })
+      panel.addEventListener('pointerup', (event) => {
+        if (startX === null) return
+        const distance = event.clientX - startX
+        startX = null
+        if (Math.abs(distance) > 45) show(index + (distance < 0 ? 1 : -1))
+      })
+      panel.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') show(index - 1)
+        if (event.key === 'ArrowRight') show(index + 1)
+      })
+      panel.tabIndex = 0
+    })
+  })
+}
+
 initGalleries()
 initReveal()
-initSlideshow(document.querySelector('.home'), () => document.body.dataset.view === 'home')
+initProjectGalleries()
 window.addEventListener('hashchange', navigate)
 route()
